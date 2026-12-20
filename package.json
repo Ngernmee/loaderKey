@@ -1,0 +1,11 @@
+{
+  "name": "roblox-key-system",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "node dev-server.js"
+  }
+}

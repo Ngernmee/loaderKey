@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Key Vault • ระบบคีย์สำหรับ Roblox</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔑</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Mitr:wght@400;500;600&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0b0c16;--panel:#14162b;--panel2:#1b1e3b;--line:#2a2e57;--brass:#ffb84d;--ember:#ff785a;--mint:#3ddbb0;--rose:#ff636e;--sky:#6ea8ff;--text:#eceef8;--muted:#8a8fb0;--r-lg:20px;--r-md:12px;--ease:cubic-bezier(.2,.9,.3,1.2)}
+*{box-sizing:border-box;margin:0}
+html{color-scheme:dark}
+body{min-height:100vh;font-family:'Prompt',system-ui,sans-serif;color:var(--text);background:var(--ink);line-height:1.55}
+h1,h2,h3{font-family:'Mitr','Prompt',sans-serif;font-weight:500;letter-spacing:.2px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px;border-radius:6px}
+.mono{font-family:'JetBrains Mono',monospace}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bg i{position:absolute;width:560px;height:560px;border-radius:50%;filter:blur(100px);opacity:.34;animation:drift 24s ease-in-out infinite alternate}
+.bg i:first-child{background:#ff9a3c;top:-230px;right:-130px}
+.bg i:last-child{background:#4f7dff;bottom:-270px;left:-170px;animation-duration:31s;animation-direction:alternate-reverse}
+.bg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/46px 46px,linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/46px 46px;-webkit-mask-image:radial-gradient(ellipse at 50% 0,#000 10%,transparent 72%);mask-image:radial-gradient(ellipse at 50% 0,#000 10%,transparent 72%)}
+@keyframes drift{to{transform:translate(-90px,70px) scale(1.15)}}
+@keyframes in{from{opacity:0;transform:translateY(14px);filter:blur(4px)}}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(1turn)}}
+.view{animation:in .45s var(--ease) both}.view.soft{animation:none}
+.shell{max-width:1040px;margin:0 auto;padding:28px 20px 80px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:36px}
+.brand{display:flex;align-items:center;gap:12px;font-family:'Mitr';font-size:20px}
+.brand i{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-style:normal;font-size:20px;background:linear-gradient(135deg,var(--brass),var(--ember));box-shadow:0 6px 22px rgba(255,150,70,.35);transition:transform .5s var(--ease)}
+.brand:hover i{transform:rotate(-14deg) scale(1.08)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;border-radius:var(--r-md);font-weight:500;transition:transform .12s,background-position .5s,border-color .15s,background .15s}
+.btn:active{transform:scale(.96)}
+.btn-primary{background:linear-gradient(110deg,var(--brass),var(--ember) 50%,var(--brass)) 0 0/220% 100%;color:#2a1604;font-weight:600;box-shadow:0 6px 20px rgba(255,140,70,.22)}
+.btn-primary:hover{background-position:100% 0}
+.btn-ghost{background:var(--panel2);border:1px solid var(--line)}.btn-ghost:hover{border-color:#454a86}
+.btn-danger{color:var(--rose);border:1px solid rgba(255,99,110,.35)}.btn-danger:hover{background:rgba(255,99,110,.1)}
+.btn-sm{padding:7px 12px;font-size:14px;border-radius:9px}
+.btn[disabled]{opacity:.6;pointer-events:none}
+.btn.busy::after{content:"";width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .6s linear infinite}
+.panel{background:linear-gradient(180deg,rgba(255,255,255,.025),transparent 60%),var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);padding:26px;box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.panel+.panel{margin-top:18px}
+.panel h2{font-size:19px;margin-bottom:4px}
+.sub{color:var(--muted);font-size:14px}
+.field{width:100%;padding:12px 14px;background:var(--ink);border:1px solid var(--line);border-radius:var(--r-md);transition:border-color .15s,box-shadow .2s}
+.field:focus{outline:0;border-color:var(--brass);box-shadow:0 0 0 4px rgba(255,184,77,.14)}
+.login{min-height:78vh;display:grid;place-items:center}
+.login .panel{width:100%;max-width:400px;text-align:center;padding:34px 30px 38px}
+.login .brand{justify-content:center;margin-bottom:6px;font-size:26px}
+.login form{display:grid;gap:12px;margin-top:26px}
+.err{color:var(--rose);font-size:14px;min-height:20px}
+.dial{width:116px;height:116px;display:block;margin:0 auto 18px;overflow:visible;filter:drop-shadow(0 8px 24px rgba(255,150,70,.25))}
+.dial .rot{transform-origin:60px 60px;transition:transform .5s var(--ease)}
+.dial .rim{fill:var(--panel2);stroke:var(--brass);stroke-width:2;transition:stroke .3s}
+.dial .tk{fill:none;stroke:var(--muted);stroke-width:6;stroke-dasharray:1.5 6.7}
+.dial .face{fill:var(--ink);stroke:var(--line);stroke-width:2}
+.dial .sp{stroke:var(--brass);stroke-width:4;stroke-linecap:round;fill:none}
+.dial .hub{fill:var(--brass);transition:fill .3s}.dial .mk{fill:var(--ember)}
+.unlocked{animation:vault .6s .45s ease-in forwards}.unlocked .rim{stroke:var(--mint)}.unlocked .hub{fill:var(--mint)}
+.unlocked .rot{transition-duration:.9s}
+@keyframes vault{to{opacity:0;transform:scale(1.12);filter:blur(6px)}}
+.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.head h1{font-size:30px;line-height:1.2}
+.crumb{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:14px;margin-bottom:10px;transition:color .15s,transform .2s}
+.crumb:hover{color:var(--text);transform:translateX(-4px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.grid>*{animation:in .5s var(--ease) both;animation-delay:calc(var(--i,0)*70ms)}
+.sk{height:130px;border-radius:var(--r-lg);background:linear-gradient(100deg,var(--panel) 30%,var(--panel2) 50%,var(--panel) 70%) 0 0/300% 100%;animation:sk 1.3s linear infinite}
+@keyframes sk{to{background-position:-300% 0}}
+.tag{position:relative;display:block;text-align:left;padding:22px 22px 20px 26px;border-radius:var(--r-lg);background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);overflow:hidden;transition:border-color .18s,transform .25s var(--ease)}
+.tag:hover{border-color:var(--brass);transform:translateY(-4px)}
+.tag::before{content:"";position:absolute;left:-1px;top:22px;bottom:22px;width:4px;border-radius:0 4px 4px 0;background:var(--brass);transition:top .25s,bottom .25s}
+.tag:hover::before{top:0;bottom:0}
+.tag::after{content:"";position:absolute;inset:0;background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),rgba(255,184,77,.16),transparent 70%);opacity:0;transition:opacity .25s;pointer-events:none}
+.tag:hover::after{opacity:1}
+.tag h3{font-size:19px;margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag .id{font-size:12px;color:var(--muted)}
+.tag .meta{display:flex;justify-content:space-between;margin-top:20px;font-size:14px;color:var(--muted)}
+.tag .meta b{color:var(--text);font-weight:600}
+.empty{text-align:center;padding:60px 20px;border:1.5px dashed var(--line);border-radius:var(--r-lg)}
+.empty h3{font-size:20px;margin-bottom:6px}.empty .btn{margin-top:20px}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{padding:10px 16px;border-radius:var(--r-md);background:var(--panel);border:1px solid var(--line);min-width:96px}
+.stat b{display:block;font-family:'Mitr';font-size:22px;font-weight:500;line-height:1.2}
+.stat span{font-size:13px;color:var(--muted)}
+.gen{display:grid;gap:18px;margin-top:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 16px;border-radius:999px;background:var(--ink);border:1px solid var(--line);font-size:14px;transition:all .2s var(--ease)}
+.chip:hover{border-color:#454a86;transform:translateY(-2px)}
+.chip[aria-pressed=true]{background:rgba(255,184,77,.14);border-color:var(--brass);color:var(--brass);transform:scale(1.06)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.row label{display:grid;gap:6px;font-size:14px;color:var(--muted)}
+.row .field{width:130px}
+.tickets{display:grid;gap:12px;margin-top:20px}
+.ticket{position:relative;display:flex;align-items:stretch;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,#ffcb73,var(--brass) 45%,var(--ember));color:#2a1604;box-shadow:0 12px 30px rgba(255,140,70,.22);animation:pop .6s var(--ease) both;animation-delay:calc(var(--i,0)*100ms)}
+.ticket>i{position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.6) 50%,transparent 65%);transform:translateX(-120%);animation:sweep 1.1s ease-out forwards;animation-delay:calc(var(--i,0)*100ms + .5s);pointer-events:none;z-index:2}
+@keyframes sweep{to{transform:translateX(120%)}}
+.ticket::before,.ticket::after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:var(--panel);left:calc(100% - 139px)}
+.ticket::before{top:-11px}.ticket::after{bottom:-11px}
+.ticket .body{flex:1;padding:18px 22px;min-width:0}
+.ticket .k{font-family:'JetBrains Mono';font-weight:600;font-size:clamp(17px,3.4vw,24px);letter-spacing:1.5px;word-break:break-all}
+.ticket .d{font-size:14px;opacity:.75;margin-top:2px}
+.ticket .stub{width:128px;border-left:2px dashed rgba(42,22,4,.4);display:grid;place-items:center;padding:10px}
+.ticket .stub .btn{background:rgba(42,22,4,.9);color:var(--brass);padding:9px 14px;font-size:14px}
+.code{margin-top:14px;background:var(--ink);border:1px solid var(--line);border-radius:var(--r-md);padding:14px 16px;font-size:13px;overflow-x:auto;white-space:pre;color:#cfd3f0}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.tbl{width:100%;border-collapse:collapse;margin-top:14px}
+.tbl th{text-align:left;font-weight:400;color:var(--muted);font-size:13px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.tbl td{padding:12px 10px;border-bottom:1px solid rgba(42,46,87,.6);font-size:14px;vertical-align:middle;transition:opacity .3s,transform .3s}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tbody tr:hover td{background:rgba(255,255,255,.02)}
+.tbl tr.leaving td{opacity:0;transform:translateX(24px)}
+.tbl .key{font-family:'JetBrains Mono';font-weight:500;font-size:13.5px;letter-spacing:.5px;white-space:nowrap}
+.badge{display:inline-block;padding:3px 11px;border-radius:999px;font-size:12.5px;font-weight:500;white-space:nowrap}
+.b-active{background:rgba(61,219,176,.14);color:var(--mint)}
+.b-active::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:6px;animation:pulse 1.8s infinite}
+@keyframes pulse{50%{opacity:.25;transform:scale(1.6)}}
+.b-unused{background:rgba(110,168,255,.14);color:var(--sky)}
+.b-expired{background:rgba(255,99,110,.14);color:var(--rose)}
+.meter{height:4px;width:90px;margin-top:6px;border-radius:4px;background:var(--line);overflow:hidden}
+.meter b{display:block;height:100%;width:var(--p);background:var(--mint);transform-origin:left;animation:fill .9s var(--ease) both}
+.meter.u b{background:var(--sky)}.meter.low b{background:var(--ember)}
+@keyframes fill{from{transform:scaleX(0)}}
+.scroll{overflow-x:auto}
+.icon-btn{padding:6px 9px;border-radius:8px;color:var(--muted);font-size:14px;transition:background .15s,color .15s}
+.icon-btn:hover{background:var(--panel2);color:var(--text)}.icon-btn.del:hover{color:var(--rose)}
+.overlay{position:fixed;inset:0;background:rgba(5,6,14,.7);backdrop-filter:blur(6px);display:grid;place-items:center;padding:20px;z-index:50;animation:fade .18s}
+@keyframes fade{from{opacity:0}}
+.overlay.closing{opacity:0;transition:opacity .16s}.overlay.closing .modal{transform:scale(.95);transition:transform .16s}
+.modal{width:100%;max-width:420px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);padding:26px;animation:pop .35s var(--ease)}
+.modal h2{margin-bottom:16px}
+.modal .btns{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+#toasts{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);display:grid;gap:8px;z-index:99;width:max-content;max-width:92vw}
+.toast{padding:11px 18px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:pop .35s var(--ease);transition:opacity .25s,transform .25s}
+.toast.out{opacity:0;transform:translateY(10px)}
+.toast.bad{border-color:rgba(255,99,110,.5);color:var(--rose)}.toast.good{border-color:rgba(61,219,176,.5)}
+@media (max-width:640px){.shell{padding:20px 14px 70px}.panel{padding:20px}.head h1{font-size:25px}.hide-m{display:none}.ticket::before,.ticket::after{left:calc(100% - 119px)}.ticket .stub{width:108px}}
+@media (prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg"><i></i><i></i></div>
+<div class="shell" id="app"></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+const $app = document.getElementById('app');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (t) => t ? new Date(t).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' }) : '-';
+const state = { apis: [], presetDays: 30 };
+
+/* ---------- helpers ---------- */
+async function api(path, { method = 'GET', body } = {}) {
+  const r = await fetch('/api/' + path, {
+    method, credentials: 'same-origin',
+    headers: body ? { 'Content-Type': 'application/json' } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && path !== 'auth') { renderLogin(); throw new Error('กรุณาเข้าสู่ระบบ'); }
+  if (!r.ok) throw new Error(j.error || 'เกิดข้อผิดพลาด');
+  return j;
+}
+function toast(msg, type = 'good') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + type; el.textContent = (type === 'bad' ? '✕ ' : '✓ ') + msg;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 250); }, 2800);
+}
+async function copy(text, msg = 'คัดลอกแล้ว') {
+  try { await navigator.clipboard.writeText(text); }
+  catch { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+  toast(msg);
+}
+function modal({ title, body, confirm = 'ตกลง', danger = false, onSubmit }) {
+  const o = document.createElement('div');
+  o.className = 'overlay';
+  o.innerHTML = `<form class="modal"><h2>${esc(title)}</h2>${body}
+    <div class="btns"><button type="button" class="btn btn-ghost" data-x>ยกเลิก</button>
+    <button class="btn ${danger ? 'btn-danger' : 'btn-primary'}">${esc(confirm)}</button></div></form>`;
+  document.body.appendChild(o);
+  const close = () => { o.classList.add('closing'); setTimeout(() => o.remove(), 160); };
+  o.addEventListener('keydown', (e) => e.key === 'Escape' && close());
+  o.addEventListener('click', (e) => { if (e.target === o || e.target.dataset.x !== undefined) close(); });
+  o.querySelector('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = o.querySelector('.btn:last-child'); btn.disabled = true;
+    try { await onSubmit(o); close(); } catch (err) { toast(err.message, 'bad'); btn.disabled = false; }
+  });
+  const f = o.querySelector('input'); if (f) { f.focus(); f.select(); }
+}
+const daysText = (k) => k.state === 'expired' ? 'หมดอายุแล้ว'
+  : k.state === 'unused' ? `${k.days} วัน (ยังไม่เริ่มนับ)`
+  : k.days_left <= 1 ? `${k.hours_left} ชั่วโมง` : `${k.days_left} วัน`;
+const pct = (k) => k.state === 'expired' ? 0 : k.state === 'unused' ? 100 : Math.max(5, Math.min(100, Math.round(k.hours_left / (k.days * 24) * 100)));
+const badge = (s) => ({
+  active: '<span class="badge b-active">ใช้งานอยู่</span>',
+  unused: '<span class="badge b-unused">ยังไม่ถูกใช้</span>',
+  expired: '<span class="badge b-expired">หมดอายุ</span>',
+}[s]);
+
+/* ---------- login ---------- */
+function renderLogin() {
+  $app.innerHTML = `
+  <div class="login"><div class="panel">
+    <svg class="dial" viewBox="0 0 120 120"><circle class="rim" cx="60" cy="60" r="57"/><g class="rot" id="dial"><circle class="tk" cx="60" cy="60" r="47"/><circle class="face" cx="60" cy="60" r="35"/><path class="sp" d="M60 60V32M60 60L84 74M60 60L36 74"/><circle class="hub" cx="60" cy="60" r="7"/></g><path class="mk" d="M60 1l6 10H54z"/></svg>
+    <div class="brand"><i>🔑</i>Key Vault</div>
+    <p class="sub">เข้าสู่ระบบเพื่อจัดการ API และคีย์ของคุณ</p>
+    <form id="lf">
+      <input class="field" type="password" id="pw" placeholder="รหัสผ่านผู้ดูแล" autocomplete="current-password" required>
+      <div class="err" id="le"></div>
+      <button class="btn btn-primary">เข้าสู่ระบบ</button>
+    </form>
+  </div></div>`;
+  const pw = document.getElementById('pw'), dial = document.getElementById('dial'), panel = document.querySelector('.login .panel');
+  pw.focus();
+  pw.oninput = () => { dial.style.transform = `rotate(${pw.value.length * 25}deg)`; };
+  document.getElementById('lf').onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = e.target.querySelector('button'); btn.disabled = true; btn.classList.add('busy');
+    try {
+      await api('auth', { method: 'POST', body: { password: pw.value } });
+      dial.style.transform = `rotate(${pw.value.length * 25 + 540}deg)`;
+      panel.classList.add('unlocked'); await sleep(1000); route();
+    } catch (err) {
+      document.getElementById('le').textContent = err.message; btn.disabled = false; btn.classList.remove('busy');
+      panel.classList.remove('shake'); void panel.offsetWidth; panel.classList.add('shake'); dial.style.transform = 'rotate(0deg)';
+    }
+  };
+}
+async function logout() { await api('auth', { method: 'DELETE' }); renderLogin(); }
+const topbar = () => `<div class="top"><a class="brand" href="#/"><i>🔑</i>Key Vault</a>
+  <button class="btn btn-ghost btn-sm" data-act="logout">ออกจากระบบ</button></div>`;
+
+/* ---------- API list ---------- */
+async function renderList() {
+  $app.innerHTML = topbar() + '<div class="grid">' + '<div class="sk"></div>'.repeat(3) + '</div>';
+  const { apis } = await api('apis');
+  state.apis = apis;
+  $app.innerHTML = topbar() + `<div class="view">
+  <div class="head">
+    <div><h1>API ของฉัน</h1><p class="sub">สร้าง API หนึ่งตัวต่อหนึ่งสคริปต์ แล้วเข้าไปสร้างคีย์ในแต่ละ API</p></div>
+    <button class="btn btn-primary" data-act="new-api">+ สร้าง API</button>
+  </div>
+  ${apis.length ? `<div class="grid">${apis.map((a, i) => `
+    <a class="tag" style="--i:${i}" href="#/api/${esc(a.id)}">
+      <h3>${esc(a.name)}</h3><div class="id mono">${esc(a.id)}</div>
+      <div class="meta"><span><b data-count="${a.keyCount}">0</b> คีย์</span><span>${new Date(a.createdAt).toLocaleDateString('th-TH',{dateStyle:'medium'})}</span></div>
+    </a>`).join('')}</div>`
+  : `<div class="empty"><h3>ยังไม่มี API</h3><p class="sub">ตั้งชื่อ API แรกของคุณ เช่น ชื่อสคริปต์หรือชื่อเกม</p>
+     <button class="btn btn-primary" data-act="new-api">สร้าง API แรก</button></div>`}</div>`;
+  countUp();
+}
+function newApiModal() {
+  modal({
+    title: 'สร้าง API', confirm: 'สร้าง API',
+    body: '<input class="field" name="n" maxlength="40" placeholder="ชื่อ API เช่น Blox Fruits Hub" required>',
+    onSubmit: async (o) => {
+      const { api: a } = await api('apis', { method: 'POST', body: { name: o.querySelector('[name=n]').value } });
+      toast('สร้าง API แล้ว'); location.hash = '#/api/' + a.id;
+    },
+  });
+}
+
+/* ---------- API detail ---------- */
+async function renderDetail(id, fresh = [], soft = false) {
+  if (!soft) $app.innerHTML = topbar() + '<div class="sk"></div>';
+  const { api: a, keys, publicBase } = await api('keys?apiId=' + encodeURIComponent(id));
+  const sc = (s) => keys.filter((k) => k.state === s).length;
+  const oneLiner = `loadstring(game:HttpGet("${publicBase}/api/loader?api=${a.id}"))()`;
+  const presets = [1, 3, 7, 15, 30, 90, 365];
+
+  $app.innerHTML = topbar() + `<div class="view${soft ? ' soft' : ''}">
+  <a class="crumb" href="#/">← API ทั้งหมด</a>
+  <div class="head">
+    <div><h1>${esc(a.name)}</h1><p class="sub">API ID: <span class="mono">${esc(a.id)}</span></p></div>
+    <div class="actions" style="margin:0">
+      <button class="btn btn-ghost btn-sm" data-act="rename">เปลี่ยนชื่อ</button>
+      <button class="btn btn-danger btn-sm" data-act="del-api">ลบ API</button>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b data-count="${keys.length}">0</b><span>คีย์ทั้งหมด</span></div>
+    <div class="stat"><b style="color:var(--mint)" data-count="${sc('active')}">0</b><span>ใช้งานอยู่</span></div>
+    <div class="stat"><b style="color:var(--sky)" data-count="${sc('unused')}">0</b><span>ยังไม่ถูกใช้</span></div>
+    <div class="stat"><b style="color:var(--rose)" data-count="${sc('expired')}">0</b><span>หมดอายุ</span></div>
+  </div>
+
+  <div class="panel" style="margin-top:22px">
+    <h2>สร้างคีย์</h2>
+    <p class="sub">เลือกอายุคีย์ แล้วกดสร้าง ระบบจะเริ่มนับวันตอนที่คีย์ถูกใช้ครั้งแรก</p>
+    <div class="gen">
+      <div class="chips" id="chips">${presets.map((d) =>
+        `<button class="chip" aria-pressed="${d === state.presetDays}" data-days="${d}">${d} วัน</button>`).join('')}</div>
+      <div class="row">
+        <label>จำนวนวัน<input class="field" id="days" type="number" min="1" max="36500" value="${state.presetDays}"></label>
+        <label>จำนวนคีย์<input class="field" id="count" type="number" min="1" max="50" value="1"></label>
+        <button class="btn btn-primary" data-act="gen">สร้างคีย์</button>
+      </div>
+    </div>
+    <div class="tickets" id="tickets">${fresh.map(ticket).join('')}</div>
+  </div>
+
+  <div class="panel">
+    <h2>ลิงก์สคริปต์ (Pastefy)</h2>
+    <p class="sub">สคริปต์ที่จะรันหลังใส่คีย์ถูกต้อง เปลี่ยนได้ทุกเมื่อ ผู้เล่นใช้สคริปต์เดิมได้เลย เว้นว่างเพื่อใช้ลิงก์เริ่มต้น</p>
+    <div class="row" style="margin-top:14px"><input class="field mono" id="surl" style="flex:1;min-width:240px;width:auto" value="${esc(a.scriptUrl || '')}" placeholder="https://pastefy.app/XXXXXXXX/raw"><button class="btn btn-primary" data-act="save-url">บันทึกลิงก์</button></div>
+  </div>
+
+  <div class="panel">
+    <h2>สคริปต์สำหรับ Roblox</h2>
+    <p class="sub">วางในตัว Executor สคริปต์นี้จะแสดงหน้าต่างใส่คีย์ ตรวจคีย์ และบอกว่าเหลือกี่วัน</p>
+    <div class="code mono">${esc(oneLiner)}</div>
+    <div class="actions">
+      <button class="btn btn-primary btn-sm" data-act="copy-one" data-v="${esc(oneLiner)}">คัดลอกสคริปต์</button>
+      <button class="btn btn-ghost btn-sm" data-act="copy-full">คัดลอกสคริปต์เต็ม (Lua)</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>คีย์ทั้งหมด</h2>
+    ${keys.length ? `<div class="scroll"><table class="tbl"><thead><tr>
+      <th>คีย์</th><th>สถานะ</th><th>เหลือ</th><th class="hide-m">หมดอายุเมื่อ</th><th></th></tr></thead><tbody>
+      ${keys.map((k) => `<tr data-k="${esc(k.key)}">
+        <td class="key">${esc(k.key)}</td><td>${badge(k.state)}</td><td>${esc(daysText(k))}<div class="meter ${k.state === 'unused' ? 'u' : pct(k) < 20 ? 'low' : ''}"><b style="--p:${pct(k)}%"></b></div></td>
+        <td class="hide-m">${k.expiresAt ? fmt(k.expiresAt) : '-'}</td>
+        <td style="text-align:right;white-space:nowrap">
+          <button class="icon-btn" title="คัดลอก" data-act="copy" data-v="${esc(k.key)}">คัดลอก</button>
+          <button class="icon-btn del" title="ลบ" data-act="del-key" data-v="${esc(k.key)}">ลบ</button></td></tr>`).join('')}
+      </tbody></table></div>`
+    : '<p class="sub" style="margin-top:12px">ยังไม่มีคีย์ใน API นี้ ลองสร้างคีย์ด้านบนได้เลย</p>'}
+  </div></div>`;
+  state.cur = a; countUp();
+}
+const ticket = (k, i) => `<div class="ticket" style="--i:${i}"><i></i><div class="body"><div class="k">${esc(k.key)}</div>
+  <div class="d">อายุ ${k.days} วัน • เริ่มนับเมื่อใช้ครั้งแรก</div></div>
+  <div class="stub"><button class="btn" data-act="copy" data-v="${esc(k.key)}">คัดลอก</button></div></div>`;
+
+/* ---------- events ---------- */
+document.addEventListener('click', async (e) => {
+  const chip = e.target.closest('.chip');
+  if (chip) {
+    state.presetDays = Number(chip.dataset.days);
+    document.getElementById('days').value = state.presetDays;
+    document.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', c === chip));
+    return;
+  }
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const act = el.dataset.act, v = el.dataset.v;
+  try {
+    if (act === 'logout') return logout();
+    if (act === 'new-api') return newApiModal();
+    if (act === 'copy' || act === 'copy-one') { flash(el); return copy(v, act === 'copy' ? 'คัดลอกคีย์แล้ว' : 'คัดลอกสคริปต์แล้ว'); }
+    if (act === 'copy-full') {
+      flash(el); const r = await fetch('/api/loader?api=' + state.cur.id); return copy(await r.text(), 'คัดลอกสคริปต์เต็มแล้ว');
+    }
+    if (act === 'gen') {
+      el.disabled = true; el.classList.add('busy');
+      try {
+        const { keys } = await api('keys', { method: 'POST', body: {
+          apiId: state.cur.id, days: document.getElementById('days').value, count: document.getElementById('count').value } });
+        toast(`สร้างคีย์แล้ว ${keys.length} อัน`);
+        await renderDetail(state.cur.id, keys, true);
+      } finally { el.disabled = false; }
+      return;
+    }
+    if (act === 'del-key') {
+      return modal({ title: 'ลบคีย์นี้?', danger: true, confirm: 'ลบคีย์',
+        body: `<p class="sub mono">${esc(v)}</p><p class="sub" style="margin-top:8px">คีย์จะใช้งานไม่ได้ทันที</p>`,
+        onSubmit: async () => { await api('keys?key=' + encodeURIComponent(v), { method: 'DELETE' }); toast('ลบคีย์แล้ว'); document.querySelector(`tr[data-k="${v}"]`)?.classList.add('leaving'); await sleep(300); renderDetail(state.cur.id, [], true); } });
+    }
+    if (act === 'save-url') {
+      const u = document.getElementById('surl').value.trim();
+      await api('apis', { method: 'PATCH', body: { id: state.cur.id, scriptUrl: u } });
+      state.cur.scriptUrl = u; return toast(u ? 'บันทึกลิงก์แล้ว' : 'ใช้ลิงก์เริ่มต้นแล้ว');
+    }
+    if (act === 'rename') {
+      return modal({ title: 'เปลี่ยนชื่อ API', confirm: 'บันทึก',
+        body: `<input class="field" name="n" maxlength="40" value="${esc(state.cur.name)}" required>`,
+        onSubmit: async (o) => { await api('apis', { method: 'PATCH', body: { id: state.cur.id, name: o.querySelector('[name=n]').value } }); toast('บันทึกแล้ว'); renderDetail(state.cur.id, [], true); } });
+    }
+    if (act === 'del-api') {
+      return modal({ title: `ลบ "${state.cur.name}"?`, danger: true, confirm: 'ลบ API',
+        body: '<p class="sub">คีย์ทั้งหมดใน API นี้จะถูกลบด้วย และไม่สามารถกู้คืนได้</p>',
+        onSubmit: async () => { await api('apis?id=' + state.cur.id, { method: 'DELETE' }); toast('ลบ API แล้ว'); location.hash = '#/'; } });
+    }
+  } catch (err) { toast(err.message, 'bad'); }
+});
+
+/* ---------- effects ---------- */
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function flash(el) { const t = el.textContent; el.textContent = '✓ คัดลอกแล้ว'; setTimeout(() => (el.textContent = t), 1400); }
+function countUp() {
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  document.querySelectorAll('[data-count]').forEach((el) => {
+    const to = +el.dataset.count, t0 = performance.now();
+    if (calm || !to) return (el.textContent = to);
+    const step = (t) => { const p = Math.min(1, (t - t0) / 800); el.textContent = Math.round(to * (1 - (1 - p) ** 3)); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}
+addEventListener('pointermove', (e) => {
+  const t = e.target.closest && e.target.closest('.tag'); if (!t) return;
+  const b = t.getBoundingClientRect(); t.style.setProperty('--mx', e.clientX - b.left + 'px'); t.style.setProperty('--my', e.clientY - b.top + 'px');
+});
+
+/* ---------- router ---------- */
+async function route() {
+  try {
+    const me = await api('auth');
+    if (!me.authed) return renderLogin();
+    const m = location.hash.match(/^#\/api\/([a-f0-9]+)/);
+    if (m) await renderDetail(m[1]); else await renderList();
+  } catch (err) { if (err.message !== 'กรุณาเข้าสู่ระบบ') $app.innerHTML = `<div class="panel"><h2>เกิดข้อผิดพลาด</h2><p class="err">${esc(err.message)}</p></div>`; }
+}
+addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>
